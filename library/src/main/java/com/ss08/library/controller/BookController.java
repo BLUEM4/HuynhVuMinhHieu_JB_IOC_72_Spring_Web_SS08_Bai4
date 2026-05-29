@@ -1,8 +1,10 @@
 package com.ss08.library.controller;
 
 import com.ss08.library.dto.BookCreateDTO;
+import com.ss08.library.dto.BookUpdateStockDTO;
 import com.ss08.library.entity.Book;
 import com.ss08.library.service.BookService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,4 +22,17 @@ public class BookController {
         Book savedBook = bookService.createBook(dto);
         return new ResponseEntity<>(savedBook, HttpStatus.CREATED);
     }
+
+    @PatchMapping("/update/{id}")
+    public ResponseEntity<String> updateStock(
+            @PathVariable Long id,
+            @Valid @RequestBody BookUpdateStockDTO dto) {
+
+        // Gọi Service xử lý
+        bookService.updateBookStock(id, dto);
+
+        // Trả về dòng chữ y hệt trong ảnh thành công
+        return ResponseEntity.ok("Book stock updated successfully");
+    }
 }
+

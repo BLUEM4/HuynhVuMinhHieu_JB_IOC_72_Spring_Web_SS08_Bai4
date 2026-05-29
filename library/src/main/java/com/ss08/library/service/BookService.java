@@ -1,7 +1,9 @@
 package com.ss08.library.service;
 
 import com.ss08.library.dto.BookCreateDTO;
+import com.ss08.library.dto.BookUpdateStockDTO;
 import com.ss08.library.entity.Book;
+import com.ss08.library.exception.ResourceNotFoundException;
 import com.ss08.library.repository.BookRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,7 +21,6 @@ public class BookService {
     @Autowired
     private BookRepository bookRepository;
 
-    // Đường dẫn tĩnh lưu file (khớp với đường dẫn trong ảnh kết quả của em)
     private final String UPLOAD_DIR = "src/main/resources/uploads/";
 
     public Book createBook(BookCreateDTO dto) {
@@ -30,7 +31,6 @@ public class BookService {
 
         MultipartFile file = dto.getCoverImage();
 
-        // Kiểm tra xem người dùng có gửi file lên không
         if (file != null && !file.isEmpty()) {
             try {
                 File dir = new File(UPLOAD_DIR);
@@ -39,9 +39,7 @@ public class BookService {
                 }
 
                 String fileName = file.getOriginalFilename();
-
                 Path path = Paths.get(UPLOAD_DIR + fileName);
-
                 Files.write(path, file.getBytes());
 
                 book.setCoverUrl(path.toString());
@@ -51,7 +49,13 @@ public class BookService {
             }
         }
 
-        // 6. Lưu sách vào CSDL
         return bookRepository.save(book);
+    }
+
+    public void updateBookStock(Long id, BookUpdateStockDTO dto) {
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Book with id " + id + " not found"));
+        book.setStock(dto.getStock());
+        bookRepository.save(book);
     }
 }
