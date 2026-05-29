@@ -58,4 +58,10 @@ public class BookService {
         book.setStock(dto.getStock());
         bookRepository.save(book);
     }
+
+    public Book getBookById(Long id) {
+        return bookRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Book with id " + id + " not found"));
+    }
+
 }

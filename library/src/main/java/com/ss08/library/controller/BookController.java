@@ -34,5 +34,11 @@ public class BookController {
         // Trả về dòng chữ y hệt trong ảnh thành công
         return ResponseEntity.ok("Book stock updated successfully");
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Book> getBookById(@PathVariable Long id) {
+        Book book = bookService.getBookById(id);
+        return new ResponseEntity<>(book, HttpStatus.OK);
+    }
 }
 
